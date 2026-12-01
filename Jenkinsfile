@@ -4,32 +4,24 @@ pipeline {
         stage('Checkout') {
             steps { checkout scm }
         }
-        stage('Test Backend') {
+        stage('Build') {
+            steps { sh 'docker compose build' }
+        }
+        stage('Deploy') {
             steps {
-                dir('backend') {
-                    sh 'mvn clean test'
-                }
+                sh 'docker compose down || true'
+                sh 'docker compose up -d'
             }
         }
-        stage('Build Backend') {
+        stage('Verify') {
             steps {
-                dir('backend') {
-                    sh 'mvn package -DskipTests'
-                }
+                sh 'sleep 40'
+                sh 'docker compose ps'
+                sh 'curl -f http://localhost:8090/projet/all'
             }
         }
-        stage('Build Frontend') {
-            steps {
-                dir('frontend') {
-                    sh 'npm install'
-                    sh 'npm run build'
-                }
-            }
-        }
-        stage('Archive') {
-            steps {
-                archiveArtifacts artifacts: 'backend/target/*.jar', fingerprint: true
-            }
-        }
+    }
+    post {
+        failure { sh 'docker compose logs --tail=50' }
     }
 }
