@@ -4,8 +4,22 @@ pipeline {
         stage('Checkout') {
             steps { checkout scm }
         }
-        stage('Build') {
+        stage('Build images') {
             steps { sh 'docker compose build' }
+        }
+        stage('Push to Docker Hub') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-credentials',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_PASS')]) {
+                    sh '''
+                        echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+                        docker compose push
+                        docker logout
+                    '''
+                }
+            }
         }
         stage('Deploy') {
             steps {
@@ -15,9 +29,8 @@ pipeline {
         }
         stage('Verify') {
             steps {
-                sh 'sleep 40'
                 sh 'docker compose ps'
-                sh 'curl -f http://localhost:8090/projet/all'
+                sh 'for i in $(seq 1 30); do curl -sf http://localhost:8090/projet/all && exit 0; sleep 10; done; exit 1'
             }
         }
     }
