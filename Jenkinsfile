@@ -1,8 +1,23 @@
-pipeline {
+﻿pipeline {
     agent any
     stages {
         stage('Checkout') {
             steps { checkout scm }
+        }
+        stage('SonarQube Analysis') {
+            steps {
+                dir('backend') {
+                    withSonarQubeEnv('SonarQube') {
+                        sh '''
+                            mvn clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+                              -Dsonar.projectKey=project \
+                              -Dsonar.projectName='project' \
+                              -Dsonar.host.url=$SONAR_HOST_URL \
+                              -Dsonar.token=$SONAR_AUTH_TOKEN
+                        '''
+                    }
+                }
+            }
         }
         stage('Build images') {
             steps { sh 'docker compose build' }
