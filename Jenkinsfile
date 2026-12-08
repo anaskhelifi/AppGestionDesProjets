@@ -13,23 +13,11 @@ pipeline {
                 checkout scm
             }
         }
-<<<<<<< HEAD
-=======
 
->>>>>>> cb905df (Combine SonarQube analysis and Docker Compose pipeline)
         stage('SonarQube Analysis') {
             steps {
                 dir('backend') {
                     withSonarQubeEnv('SonarQube') {
-<<<<<<< HEAD
-                        sh '''
-                            mvn clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
-                              -Dsonar.projectKey=project \
-                              -Dsonar.projectName='project' \
-                              -Dsonar.host.url=$SONAR_HOST_URL \
-                              -Dsonar.token=$SONAR_AUTH_TOKEN
-                        '''
-=======
                         withCredentials([string(credentialsId: 'sonarqube-token', variable: 'SONAR_TOKEN')]) {
                             sh '''
                                 chmod +x ./mvnw
@@ -40,15 +28,11 @@ pipeline {
                                     -Dsonar.token="${SONAR_TOKEN}"
                             '''
                         }
->>>>>>> cb905df (Combine SonarQube analysis and Docker Compose pipeline)
                     }
                 }
             }
         }
-<<<<<<< HEAD
-=======
 
->>>>>>> cb905df (Combine SonarQube analysis and Docker Compose pipeline)
         stage('Build images') {
             steps {
                 sh 'docker compose build'
