@@ -33,10 +33,16 @@ pipeline {
             }
         }
 
-        stage('Build images') {
+        stage('Génération du livrable') {
             steps {
-                sh 'docker compose build'
+                dir('backend') {
+                    sh './mvnw clean package -DskipTests'
+                }
             }
+        }
+
+        stage('Build images') {
+            steps { sh 'docker compose build' }
         }
 
         stage('Push to Docker Hub') {
@@ -70,8 +76,6 @@ pipeline {
     }
 
     post {
-        failure {
-            sh 'docker compose logs --tail=50'
-        }
+        failure { sh 'docker compose logs --tail=50' }
     }
 }
